@@ -110,6 +110,27 @@ nano topology.py
 sudo python topology.py
 ```
 
+<h3>Troubleshooting: Missing FlowStatsfile.csv</h3>
+
+If you see an error like:
+
+```
+FileNotFoundError: [Errno 2] No such file or directory: 'FlowStatsfile.csv'
+```
+
+the controller couldn't find the training dataset. You have two options:
+
+1) Place `FlowStatsfile.csv` in the working directory where you run `ryu-manager`.
+
+2) Or configure a custom path via environment variable before starting Ryu:
+
+```bash
+export FLOW_STATS_FILE=/full/path/to/FlowStatsfile.csv
+ryu-manager controller.py
+```
+
+The controller will log a clear message and skip training if the file is missing.
+
 <h3> hping commands</h3> 
 
 ```bash

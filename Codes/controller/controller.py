@@ -11,6 +11,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import accuracy_score
+import os
 
 class SimpleMonitor13(switch.SimpleSwitch13):
 
@@ -21,6 +22,9 @@ class SimpleMonitor13(switch.SimpleSwitch13):
         self.monitor_thread = hub.spawn(self._monitor)
 
         start = datetime.now()
+
+        # Dataset file for training can be configured via env var; falls back to default filename
+        self.flow_stats_file = os.environ.get('FLOW_STATS_FILE', 'FlowStatsfile.csv')
 
         self.flow_training()
 
@@ -119,7 +123,15 @@ class SimpleMonitor13(switch.SimpleSwitch13):
 
         self.logger.info("Flow Training ...")
 
-        flow_dataset = pd.read_csv('FlowStatsfile.csv')
+        # Validate dataset file presence to avoid FileNotFoundError
+        if not os.path.exists(self.flow_stats_file):
+            self.logger.error(
+                "Flow training skipped: dataset file not found at '%s'. Set FLOW_STATS_FILE env var or place FlowStatsfile.csv in working directory.",
+                self.flow_stats_file,
+            )
+            return
+
+        flow_dataset = pd.read_csv(self.flow_stats_file)
 
         flow_dataset.iloc[:, 2] = flow_dataset.iloc[:, 2].str.replace('.', '')
         flow_dataset.iloc[:, 3] = flow_dataset.iloc[:, 3].str.replace('.', '')
